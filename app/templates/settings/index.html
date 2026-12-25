@@ -138,15 +138,30 @@
       <div class="row g-3">
         <div class="col-12 col-md-4">
           <label class="form-label fw-semibold">Current Password</label>
-          <input type="password" name="current_password" class="form-control" required>
+          <div class="input-group">
+            <input type="password" id="current_password" name="current_password" class="form-control" required>
+            <button class="btn btn-outline-secondary password-toggle-btn" type="button" data-target="current_password" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
         </div>
         <div class="col-12 col-md-4">
           <label class="form-label fw-semibold">New Password (min 6 chars)</label>
-          <input type="password" name="new_password" class="form-control" required minlength="6">
+          <div class="input-group">
+            <input type="password" id="new_password" name="new_password" class="form-control" required minlength="6">
+            <button class="btn btn-outline-secondary password-toggle-btn" type="button" data-target="new_password" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
         </div>
         <div class="col-12 col-md-4">
           <label class="form-label fw-semibold">Confirm New Password</label>
-          <input type="password" name="confirm_password" class="form-control" required minlength="6">
+          <div class="input-group">
+            <input type="password" id="confirm_password" name="confirm_password" class="form-control" required minlength="6">
+            <button class="btn btn-outline-secondary password-toggle-btn" type="button" data-target="confirm_password" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
         </div>
       </div>
       <div class="mt-3">

@@ -1,4 +1,20 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // 0. Show/hide password toggle
+  document.querySelectorAll(".password-toggle-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.dataset.target);
+      if (!input) return;
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      const icon = btn.querySelector("i");
+      if (icon) {
+        icon.classList.toggle("bi-eye", !isHidden);
+        icon.classList.toggle("bi-eye-slash", isHidden);
+      }
+      btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+  });
+
   // 1. Double-submission protection on all POST forms
   document.querySelectorAll("form").forEach((form) => {
     form.addEventListener("submit", () => {
