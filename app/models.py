@@ -46,7 +46,7 @@ class GymSettings(db.Model):
     __tablename__ = "gym_settings"
 
     id = db.Column(db.Integer, primary_key=True)
-    gym_name = db.Column(db.String(120), nullable=False, default="IronPulse Fitness")
+    gym_name = db.Column(db.String(120), nullable=False, default="BIG BULL GYM")
     address = db.Column(db.Text, nullable=False, default="")
     phone = db.Column(db.String(20), nullable=False, default="")
     logo_data = db.Column(db.LargeBinary, nullable=True)

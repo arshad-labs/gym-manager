@@ -1,10 +1,10 @@
 {
-  "name": "Gym Manager",
-  "short_name": "Gym",
+  "name": "BIG BULL GYM",
+  "short_name": "BIG BULL GYM",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#1e293b",
+  "background_color": "#0d1b2a",
+  "theme_color": "#274C77",
   "orientation": "portrait",
   "icons": [
     {
