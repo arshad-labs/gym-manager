@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Renew Membership — {{ member.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+  <a href="{{ url_for('members.member_detail', member_id=member.id) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <div>
+    <h1 class="h4 fw-bold mb-0">Renew Membership</h1>
+    <div class="small text-muted">{{ member.name }} &bull; {{ member.phone }}</div>
+  </div>
+</div>
+
+{% if current_ms %}
+<div class="alert alert-light border mb-3 small">
+  Current plan: <strong>{{ current_ms.plan_name_snapshot }}</strong> (ended/ends <strong>{{ current_ms.end_date|indate }}</strong>)
+</div>
+{% endif %}
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label for="plan_id" class="form-label fw-semibold">Plan *</label>
+          <select class="form-select" id="plan_id" name="plan_id" required>
+            {% for p in plans %}
+              <option value="{{ p.id }}"
+                      data-months="{{ p.duration_months }}"
+                      data-price="{{ p.price }}"
+                      {% if form_data.plan_id == p.id|string %}selected{% endif %}>
+                {{ p.name }} ({{ p.duration_months }} mo) — {{ p.price|inr }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="start_date" class="form-label fw-semibold">Start Date *</label>
+          <input type="date" class="form-control" id="start_date" name="start_date" value="{{ form_data.start_date }}" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="discount" class="form-label fw-semibold">Discount (₹)</label>
+          <input type="number" step="1" min="0" class="form-control" id="discount" name="discount" value="{{ form_data.discount }}">
+        </div>
+        <div class="col-6 col-md-4">
+          <label for="amount_paid" class="form-label fw-semibold">Amount Paid Now (₹) *</label>
+          <input type="number" step="1" min="0" class="form-control" id="amount_paid" name="amount_paid" value="{{ form_data.amount_paid }}" required>
+        </div>
+        <div class="col-6 col-md-4">
+          <label for="method" class="form-label fw-semibold">Payment Method</label>
+          <select class="form-select" id="method" name="method">
+            <option value="upi" {% if form_data.method == 'upi' %}selected{% endif %}>UPI</option>
+            <option value="cash" {% if form_data.method == 'cash' %}selected{% endif %}>Cash</option>
+            <option value="card" {% if form_data.method == 'card' %}selected{% endif %}>Card</option>
+            <option value="other" {% if form_data.method == 'other' %}selected{% endif %}>Other</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4">
+          <label for="note" class="form-label fw-semibold">Note</label>
+          <input type="text" class="form-control" id="note" name="note" value="{{ form_data.note }}" placeholder="Optional">
+        </div>
+      </div>
+
+      <div id="membership-preview" class="bg-light rounded p-3 mt-3 border">
+        <div class="row text-center g-2">
+          <div class="col-4">
+            <div class="small text-muted">New End Date</div>
+            <div class="fw-bold" id="preview-end-date">—</div>
+          </div>
+          <div class="col-4">
+            <div class="small text-muted">Payable</div>
+            <div class="fw-bold" id="preview-payable">—</div>
+          </div>
+          <div class="col-4">
+            <div class="small text-muted">Balance Due</div>
+            <div class="fw-bold text-danger" id="preview-due">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-grid mb-4">
+    <button type="submit" class="btn btn-accent btn-lg">
+      <i class="bi bi-check-circle-fill"></i> Confirm Renewal
+    </button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }} — {{ gym_settings.gym_name if gym_settings else 'Gym' }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div class="d-flex align-items-center gap-2">
+    <a href="{{ url_for('members.list_members') }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h1 class="h5 fw-bold mb-0">Member Profile</h1>
+  </div>
+  <a href="{{ url_for('members.edit_member', member_id=member.id) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-pencil"></i> Edit
+  </a>
+</div>
+
+<!-- Profile Header Card -->
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-3 mb-3">
+      {% if member.photo_data %}
+        <img src="{{ url_for('main.member_photo', member_id=member.id) }}" alt="{{ member.name }}" class="avatar-circle avatar-lg">
+      {% else %}
+        <div class="avatar-circle avatar-lg">{{ member.initials }}</div>
+      {% endif %}
+      <div class="min-w-0 flex-grow-1">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <h2 class="h5 fw-bold mb-0">{{ member.name }}</h2>
+          {% set display_status = 'Archived' if member.is_archived else status %}
+          <span class="status-badge status-{{ display_status|lower }}">{{ display_status }}</span>
+        </div>
+        <div class="text-muted small mt-1">
+          <i class="bi bi-telephone"></i> {{ member.phone }}
+          {% if member.gender %} &bull; {{ member.gender }}{% endif %}
+        </div>
+        <div class="text-muted small">Joined {{ member.joining_date|indate }}</div>
+      </div>
+    </div>
+
+    <div class="row g-2 bg-light rounded p-2 mb-3 border text-center">
+      <div class="col-4">
+        <div class="small text-muted">Current Plan</div>
+        <div class="fw-bold small">{{ current_ms.plan_name_snapshot if current_ms else 'None' }}</div>
+      </div>
+      <div class="col-4">
+        <div class="small text-muted">Valid Till</div>
+        <div class="fw-bold small">{{ current_ms.end_date|indate if current_ms else '—' }}</div>
+      </div>
+      <div class="col-4">
+        <div class="small text-muted">Balance Due</div>
+        <div class="fw-bold small {% if total_due > 0 %}text-danger{% else %}text-success{% endif %}">
+          {{ total_due|inr }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Action Buttons -->
+    <div class="row g-2">
+      <div class="col-6 col-md-3">
+        <a href="{{ url_for('memberships.renew_membership', member_id=member.id) }}" class="btn btn-accent w-100">
+          <i class="bi bi-arrow-repeat"></i> Renew
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <a href="{{ url_for('memberships.add_payment', member_id=member.id) }}" class="btn btn-primary w-100 {% if total_due <= 0 %}disabled{% endif %}">
+          <i class="bi bi-cash-coin"></i> Add Payment
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <a href="tel:+91{{ member.phone }}" class="btn btn-outline-dark w-100">
+          <i class="bi bi-telephone-fill"></i> Call
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="btn-group w-100">
+          <a href="{{ wa_links[primary_wa_key] }}" target="_blank" rel="noopener" class="btn btn-success flex-grow-1">
+            <i class="bi bi-whatsapp"></i> WhatsApp
+          </a>
+          <button type="button" class="btn btn-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="visually-hidden">Templates</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" target="_blank" rel="noopener" href="{{ wa_links.welcome }}">Welcome Message</a></li>
+            <li><a class="dropdown-item" target="_blank" rel="noopener" href="{{ wa_links.expiring }}">Expiring Reminder</a></li>
+            <li><a class="dropdown-item" target="_blank" rel="noopener" href="{{ wa_links.expired }}">Expired Reminder</a></li>
+            <li><a class="dropdown-item" target="_blank" rel="noopener" href="{{ wa_links.dues }}">Dues Reminder</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Extra Contact Info -->
+{% if member.email or member.date_of_birth or member.address or member.notes %}
+<div class="card mb-3">
+  <div class="card-body small">
+    {% if member.email %}<div><strong>Email:</strong> {{ member.email }}</div>{% endif %}
+    {% if member.date_of_birth %}<div><strong>DOB:</strong> {{ member.date_of_birth|indate }}</div>{% endif %}
+    {% if member.address %}<div><strong>Address:</strong> {{ member.address }}</div>{% endif %}
+    {% if member.notes %}<div><strong>Notes:</strong> {{ member.notes }}</div>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Membership History -->
+<div class="card mb-3">
+  <div class="card-header bg-white fw-bold">Membership History</div>
+  <div class="list-group list-group-flush">
+    {% for ms in member.memberships %}
+      {% set mst = ms.status(today) %}
+      <div class="list-group-item py-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-bold">{{ ms.plan_name_snapshot }}</span>
+          <span class="status-badge status-{{ mst|lower }}">{{ mst }}</span>
+        </div>
+        <div class="small text-muted">
+          {{ ms.start_date|indate }} &ndash; {{ ms.end_date|indate }}
+        </div>
+        <div class="small mt-1 d-flex flex-wrap gap-3">
+          <span>Price: <strong>{{ ms.price|inr }}</strong></span>
+          {% if ms.discount > 0 %}<span>Discount: <strong>{{ ms.discount|inr }}</strong></span>{% endif %}
+          <span>Paid: <strong class="text-success">{{ ms.amount_paid|inr }}</strong></span>
+          <span>Due: <strong class="{% if ms.balance_due > 0 %}text-danger{% endif %}">{{ ms.balance_due|inr }}</strong></span>
+        </div>
+      </div>
+    {% else %}
+      <div class="p-3 text-muted small">No memberships recorded yet.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Payment History -->
+<div class="card mb-4">
+  <div class="card-header bg-white fw-bold">Payment History</div>
+  <div class="list-group list-group-flush">
+    {% for p, ms in all_payments %}
+      <div class="list-group-item py-3">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="fw-bold {% if p.is_cancelled %}text-decoration-line-through text-muted{% else %}text-success{% endif %}">
+              {{ p.amount|inr }}
+              <span class="badge bg-light text-dark border ms-1">{{ p.method|upper }}</span>
+              {% if p.is_cancelled %}
+                <span class="badge bg-secondary ms-1">Cancelled</span>
+              {% endif %}
+            </div>
+            <div class="small text-muted">
+              {{ p.payment_date|indate }} &bull; {{ ms.plan_name_snapshot }} &bull; {{ p.receipt_number }}
+            </div>
+            {% if p.note %}
+              <div class="small text-muted">Note: {{ p.note }}</div>
+            {% endif %}
+            {% if p.is_cancelled %}
+              <div class="small text-danger">Reason: {{ p.cancel_reason }}</div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex flex-column gap-1 flex-shrink-0 text-end">
+            <a href="{{ url_for('memberships.receipt', payment_id=p.id) }}" class="btn btn-outline-secondary btn-sm">
+              Receipt
+            </a>
+            {% if not p.is_cancelled %}
+              <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelModal{{ p.id }}">
+                Cancel
+              </button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if not p.is_cancelled %}
+      <div class="modal fade" id="cancelModal{{ p.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <form method="post" action="{{ url_for('memberships.cancel_payment', payment_id=p.id) }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+              <h5 class="modal-title">Cancel Payment {{ p.receipt_number }}</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <p class="small text-muted">
+                This payment of <strong>{{ p.amount|inr }}</strong> will stay in history marked as cancelled.
+              </p>
+              <label class="form-label fw-semibold">Reason for cancellation *</label>
+              <input type="text" name="cancel_reason" class="form-control" placeholder="e.g. Entered wrong amount" required>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep</button>
+              <button type="submit" class="btn btn-danger">Confirm Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="p-3 text-muted small">No payments recorded yet.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Archive / Restore -->
+<div class="card border-0 bg-transparent mb-4">
+  {% if member.is_archived %}
+    <form method="post" action="{{ url_for('members.restore_member', member_id=member.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-success w-100">
+        <i class="bi bi-arrow-counterclockwise"></i> Restore Member
+      </button>
+    </form>
+  {% else %}
+    <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#archiveModal">
+      <i class="bi bi-archive"></i> Archive Member
+    </button>
+    <div class="modal fade" id="archiveModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <form method="post" action="{{ url_for('members.archive_member', member_id=member.id) }}" class="modal-content">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="modal-header">
+            <h5 class="modal-title">Archive {{ member.name }}?</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            The member will be hidden from active lists, but all history and payments will be safely preserved. You can restore them anytime.
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger">Yes, Archive</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

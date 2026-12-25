@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Reports — {{ gym_settings.gym_name if gym_settings else 'Gym' }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 fw-bold mb-0">Reports</h1>
+  <a href="{{ url_for('reports.export_excel') }}" class="btn btn-accent btn-sm px-3">
+    <i class="bi bi-file-earmark-excel"></i> Export Excel
+  </a>
+</div>
+
+<!-- Collection by Payment Method -->
+<div class="card mb-3">
+  <div class="card-header bg-white fw-bold">Collection by Payment Method</div>
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Method</th>
+          <th class="text-end">{{ current_month_label }}</th>
+          <th class="text-end">All Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in method_rows %}
+        <tr>
+          <td class="fw-semibold">{{ row.method }}</td>
+          <td class="text-end">{{ row.this_month|inr }}</td>
+          <td class="text-end fw-bold">{{ row.all_time|inr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Monthly Breakdown -->
+<div class="card mb-4">
+  <div class="card-header bg-white fw-bold">Last 12 Months</div>
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Month</th>
+          <th class="text-end">Collection</th>
+          <th class="text-end">New</th>
+          <th class="text-end">Expired</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in monthly_rows %}
+        <tr>
+          <td class="fw-semibold">{{ row.label }}</td>
+          <td class="text-end fw-bold text-success">{{ row.collection|inr }}</td>
+          <td class="text-end">{{ row.new_members }}</td>
+          <td class="text-end text-danger">{{ row.expired }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

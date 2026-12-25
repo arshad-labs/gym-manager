@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Settings — {{ gym.gym_name }}{% endblock %}
+
+{% block content %}
+<h1 class="h4 fw-bold mb-3">Settings</h1>
+
+<!-- Gym Profile -->
+<div class="card mb-3" id="gym">
+  <div class="card-header bg-white fw-bold">Gym Details &amp; Logo</div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('settings.update_gym') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Gym Name *</label>
+          <input type="text" name="gym_name" class="form-control" value="{{ gym.gym_name }}" required>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label fw-semibold">Gym Phone</label>
+          <input type="text" name="phone" class="form-control" value="{{ gym.phone }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Address</label>
+          <textarea name="address" class="form-control" rows="2">{{ gym.address }}</textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Gym Logo (JPG/PNG, max 5 MB)</label>
+          <input type="file" name="logo" class="form-control" accept="image/jpeg,image/png">
+          {% if gym.logo_data %}
+          <div class="d-flex align-items-center gap-3 mt-2">
+            <img src="{{ url_for('main.gym_logo') }}" alt="Current Logo" class="rounded border" style="width:48px;height:48px;object-fit:cover;">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="remove_logo" value="1" id="remove_logo">
+              <label class="form-check-label small" for="remove_logo">Remove logo</label>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="mt-3">
+        <button type="submit" class="btn btn-accent">Save Gym Details</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Plans -->
+<div class="card mb-3" id="plans">
+  <div class="card-header bg-white fw-bold">Membership Plans</div>
+  <div class="card-body">
+    <p class="small text-muted">Changing a plan's price only applies to new memberships and renewals; old memberships keep their original price.</p>
+    {% for p in plans %}
+    <form method="post" action="{{ url_for('settings.save_plan') }}" class="border rounded p-2 mb-2 bg-light">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="plan_id" value="{{ p.id }}">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label small mb-1">Name</label>
+          <input type="text" name="name" class="form-control form-control-sm" value="{{ p.name }}" required>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label small mb-1">Months</label>
+          <input type="number" min="1" name="duration_months" class="form-control form-control-sm" value="{{ p.duration_months }}" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label small mb-1">Price (₹)</label>
+          <input type="number" step="0.01" min="0" name="price" class="form-control form-control-sm" value="{{ p.price }}" required>
+        </div>
+        <div class="col-6 col-md-1">
+          <div class="form-check mb-1">
+            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="act{{ p.id }}" {% if p.is_active %}checked{% endif %}>
+            <label class="form-check-label small" for="act{{ p.id }}">Active</label>
+          </div>
+        </div>
+        <div class="col-6 col-md-2 d-grid">
+          <button type="submit" class="btn btn-dark btn-sm">Update</button>
+        </div>
+      </div>
+    </form>
+    {% endfor %}
+
+    <hr>
+    <h2 class="h6 fw-bold mb-2">Add New Plan</h2>
+    <form method="post" action="{{ url_for('settings.save_plan') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+          <input type="text" name="name" class="form-control" placeholder="Plan name (e.g. 2 Months)" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <input type="number" min="1" name="duration_months" class="form-control" placeholder="Months" required>
+        </div>
+        <div class="col-6 col-md-3">
+          <input type="number" step="0.01" min="0" name="price" class="form-control" placeholder="Price (₹)" required>
+        </div>
+        <div class="col-12 col-md-2 d-grid">
+          <button type="submit" class="btn btn-accent">Add Plan</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- WhatsApp Templates -->
+<div class="card mb-3" id="whatsapp">
+  <div class="card-header bg-white fw-bold">WhatsApp Message Templates</div>
+  <div class="card-body">
+    <p class="small text-muted">Placeholders: <code>{name}</code>, <code>{plan}</code>, <code>{end_date}</code>, <code>{amount}</code>, <code>{gym_name}</code></p>
+    <form method="post" action="{{ url_for('settings.update_whatsapp') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Welcome Message</label>
+        <textarea name="wa_template_welcome" class="form-control" rows="2">{{ gym.wa_template_welcome }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Expiring Soon Reminder</label>
+        <textarea name="wa_template_expiring" class="form-control" rows="2">{{ gym.wa_template_expiring }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Expired Reminder</label>
+        <textarea name="wa_template_expired" class="form-control" rows="2">{{ gym.wa_template_expired }}</textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Pending Dues Reminder</label>
+        <textarea name="wa_template_dues" class="form-control" rows="2">{{ gym.wa_template_dues }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-accent">Save Templates</button>
+    </form>
+  </div>
+</div>
+
+<!-- Change Password -->
+<div class="card mb-4" id="password">
+  <div class="card-header bg-white fw-bold">Change Owner Password</div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('settings.change_password') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Current Password</label>
+          <input type="password" name="current_password" class="form-control" required>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">New Password (min 6 chars)</label>
+          <input type="password" name="new_password" class="form-control" required minlength="6">
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Confirm New Password</label>
+          <input type="password" name="confirm_password" class="form-control" required minlength="6">
+        </div>
+      </div>
+      <div class="mt-3">
+        <button type="submit" class="btn btn-dark">Change Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

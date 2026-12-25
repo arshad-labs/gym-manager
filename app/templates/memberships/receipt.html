@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ payment.receipt_number }} — {{ gym.gym_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <a href="{{ url_for('members.member_detail', member_id=member.id) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Member Profile
+  </a>
+  <div class="d-flex gap-2">
+    <button type="button" onclick="window.print()" class="btn btn-outline-dark btn-sm">
+      <i class="bi bi-printer"></i> Print
+    </button>
+    <a href="{{ wa_url }}" target="_blank" rel="noopener" class="btn btn-success btn-sm">
+      <i class="bi bi-whatsapp"></i> Share
+    </a>
+  </div>
+</div>
+
+<div class="card receipt-card mx-auto" style="max-width: 520px;">
+  <div class="card-body p-4">
+    <div class="text-center border-bottom pb-3 mb-3">
+      {% if gym.logo_data %}
+        <img src="{{ url_for('main.gym_logo') }}" alt="Gym Logo" class="rounded mb-2" style="width:60px;height:60px;object-fit:cover;">
+      {% endif %}
+      <h1 class="h4 fw-bold mb-1">{{ gym.gym_name }}</h1>
+      {% if gym.address %}<div class="small text-muted">{{ gym.address }}</div>{% endif %}
+      {% if gym.phone %}<div class="small text-muted">Ph: {{ gym.phone }}</div>{% endif %}
+      <div class="badge bg-dark mt-2">PAYMENT RECEIPT</div>
+    </div>
+
+    {% if payment.is_cancelled %}
+    <div class="alert alert-danger text-center fw-bold">
+      CANCELLED — {{ payment.cancel_reason }}
+    </div>
+    {% endif %}
+
+    <table class="table table-borderless table-sm mb-3">
+      <tbody>
+        <tr>
+          <td class="text-muted">Receipt No</td>
+          <td class="text-end fw-bold">{{ payment.receipt_number }}</td>
+        </tr>
+        <tr>
+          <td class="text-muted">Payment Date</td>
+          <td class="text-end">{{ payment.payment_date|indate }}</td>
+        </tr>
+        <tr>
+          <td class="text-muted">Member</td>
+          <td class="text-end fw-semibold">{{ member.name }} ({{ member.phone }})</td>
+        </tr>
+        <tr>
+          <td class="text-muted">Plan</td>
+          <td class="text-end">{{ membership.plan_name_snapshot }}</td>
+        </tr>
+        <tr>
+          <td class="text-muted">Period</td>
+          <td class="text-end">{{ membership.start_date|indate }} to {{ membership.end_date|indate }}</td>
+        </tr>
+        <tr>
+          <td class="text-muted">Method</td>
+          <td class="text-end">{{ payment.method|upper }}</td>
+        </tr>
+        {% if payment.note %}
+        <tr>
+          <td class="text-muted">Note</td>
+          <td class="text-end">{{ payment.note }}</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+
+    <div class="bg-light rounded p-3 border mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-semibold">Amount Paid</span>
+        <span class="h4 fw-bold text-success mb-0">{{ payment.amount|inr }}</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-center small text-muted">
+        <span>Remaining Balance</span>
+        <span class="fw-bold {% if membership.balance_due > 0 %}text-danger{% endif %}">{{ membership.balance_due|inr }}</span>
+      </div>
+    </div>
+
+    <div class="text-center small text-muted">
+      Thank you for training with {{ gym.gym_name }}!
+    </div>
+  </div>
+</div>
+
+<div class="d-grid gap-2 mt-3 mx-auto no-print" style="max-width: 520px;">
+  <a href="{{ wa_url }}" target="_blank" rel="noopener" class="btn btn-success btn-lg">
+    <i class="bi bi-whatsapp"></i> Share Receipt on WhatsApp
+  </a>
+</div>
+{% endblock %}

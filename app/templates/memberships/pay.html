@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Add Payment — {{ member.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+  <a href="{{ url_for('members.member_detail', member_id=member.id) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <div>
+    <h1 class="h4 fw-bold mb-0">Collect Payment</h1>
+    <div class="small text-muted">{{ member.name }} &bull; {{ member.phone }}</div>
+  </div>
+</div>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12">
+          <label for="membership_id" class="form-label fw-semibold">Membership With Due *</label>
+          <select class="form-select" id="membership_id" name="membership_id" required>
+            {% for ms in due_memberships %}
+              <option value="{{ ms.id }}" data-due="{{ ms.balance_due }}" {% if form_data.membership_id == ms.id|string %}selected{% endif %}>
+                {{ ms.plan_name_snapshot }} ({{ ms.start_date|indate }} – {{ ms.end_date|indate }}) — Due: {{ ms.balance_due|inr }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-6 col-md-4">
+          <label for="amount" class="form-label fw-semibold">Amount (₹) *</label>
+          <input type="number" step="0.01" min="1" class="form-control" id="amount" name="amount" value="{{ form_data.amount }}" required>
+        </div>
+
+        <div class="col-6 col-md-4">
+          <label for="payment_date" class="form-label fw-semibold">Payment Date *</label>
+          <input type="date" class="form-control" id="payment_date" name="payment_date" value="{{ form_data.payment_date }}" required>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="method" class="form-label fw-semibold">Method</label>
+          <select class="form-select" id="method" name="method">
+            <option value="upi" {% if form_data.method == 'upi' %}selected{% endif %}>UPI</option>
+            <option value="cash" {% if form_data.method == 'cash' %}selected{% endif %}>Cash</option>
+            <option value="card" {% if form_data.method == 'card' %}selected{% endif %}>Card</option>
+            <option value="other" {% if form_data.method == 'other' %}selected{% endif %}>Other</option>
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label for="note" class="form-label fw-semibold">Note</label>
+          <input type="text" class="form-control" id="note" name="note" value="{{ form_data.note }}" placeholder="Optional">
+        </div>
+      </div>
+
+      <div class="bg-light rounded p-3 mt-3 border text-center">
+        <div class="small text-muted">Remaining Balance After This Payment</div>
+        <div class="h5 fw-bold mb-0 text-primary" id="remaining-balance-preview">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-grid mb-4">
+    <button type="submit" class="btn btn-accent btn-lg">
+      <i class="bi bi-cash-coin"></i> Save Payment
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const msSelect = document.getElementById("membership_id");
+  const amtInput = document.getElementById("amount");
+  const preview = document.getElementById("remaining-balance-preview");
+
+  function refresh() {
+    const opt = msSelect.options[msSelect.selectedIndex];
+    const due = parseFloat(opt ? opt.dataset.due : "0") || 0;
+    const amt = parseFloat(amtInput.value) || 0;
+    const rem = Math.max(0, due - amt);
+    preview.textContent = "₹" + Math.round(rem).toLocaleString("en-IN");
+  }
+
+  msSelect.addEventListener("change", () => {
+    const opt = msSelect.options[msSelect.selectedIndex];
+    if (opt) amtInput.value = opt.dataset.due;
+    refresh();
+  });
+  amtInput.addEventListener("input", refresh);
+  refresh();
+});
+</script>
+{% endblock %}
